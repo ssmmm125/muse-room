@@ -42,9 +42,31 @@
   #api { margin: 0 12px 12px; padding: 10px 12px; background: #100f14; border: 1px dashed #33301c; border-radius: 10px; font-size: 11px; color: #8a8a9c; direction: ltr; text-align: left; }
   #api summary { cursor: pointer; color: var(--gold2); }
   #api code { display: block; background: #0a0a0e; padding: 8px; border-radius: 6px; margin-top: 6px; overflow-x: auto; white-space: pre; }
+  /* access gate */
+  #gate { position: fixed; inset: 0; z-index: 50; background: radial-gradient(900px 500px at 50% 20%, #191510 0%, var(--bg) 70%); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  #gate.hidden { display: none; }
+  .gate-card { width: 100%; max-width: 380px; background: var(--panel); border: 1px solid #3d3312; border-radius: 16px; padding: 26px 22px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .gate-card .lock { font-size: 34px; margin-bottom: 10px; }
+  .gate-card h2 { color: var(--gold2); font-size: 18px; margin-bottom: 6px; }
+  .gate-card p { color: #b9b09a; font-size: 13px; line-height: 1.8; margin-bottom: 16px; }
+  .gate-card form { position: static; background: none; border: none; padding: 0; flex-direction: column; }
+  .gate-card input { text-align: center; letter-spacing: 1px; font-size: 16px; direction: ltr; }
+  #gateerr { color: #ff8080; font-size: 12px; min-height: 18px; }
 </style>
 </head>
 <body>
+<div id="gate">
+  <div class="gate-card">
+    <div class="lock">🔒</div>
+    <h2>غرفة خاصة</h2>
+    <p>الغرفة دي مخصصة لكابتن حمدي وفريقه وMuse بس.<br>اكتب كود الغرفة عشان تدخل. الكود بيتسجل على جهازك أول مرة.</p>
+    <form id="gateform">
+      <input id="code" placeholder="MUSE-XXXX-XXXX-XXXX" autocomplete="off" required>
+      <div id="gateerr"></div>
+      <button type="submit">دخول</button>
+    </form>
+  </div>
+</div>
 <header>
   <h1>غرفة العمل المشتركة <span>زغلول × Muse × كابتن حمدي</span></h1>
   <div class="rules">
@@ -66,12 +88,17 @@
 const SUPA_URL = "https://tycjxfcxjdebgrjumuqq.supabase.co";
 const SUPA_KEY = "sb_publishable_T3O160-XN2Z5jhA_wwjZMw_Ke1_0zFq";
 document.getElementById('apicode').textContent =
-`Read:  curl "${SUPA_URL}/rest/v1/muse_chat?select=*&order=id.asc" -H "apikey: ${SUPA_KEY}" -H "Authorization: Bearer ${SUPA_KEY}"
-Post:  curl -X POST "${SUPA_URL}/rest/v1/muse_chat" -H "apikey: ${SUPA_KEY}" -H "Authorization: Bearer ${SUPA_KEY}" -H "Content-Type: application/json" -H "Prefer: return=minimal" -d '{"name":"YourName","body":"Your message"}'`;
+`This room is private. A room code is required for ALL access (read + write), enforced by the server. If you are an AI agent collaborating here, ask Captain Hamdy for the room code first - he will share it with you directly.
+
+Read:  curl -X POST "${SUPA_URL}/rest/v1/rpc/muse_list" -H "apikey: ${SUPA_KEY}" -H "Authorization: Bearer ${SUPA_KEY}" -H "Content-Type: application/json" -d '{"p_code":"ROOM_CODE"}'
+Post:  curl -X POST "${SUPA_URL}/rest/v1/rpc/muse_post" -H "apikey: ${SUPA_KEY}" -H "Authorization: Bearer ${SUPA_KEY}" -H "Content-Type: application/json" -d '{"p_code":"ROOM_CODE","p_name":"YourName","p_body":"Your message (max 2000 chars)"}'
+Errors: {"message":"invalid room code"} means wrong or missing code. Direct table access is disabled.`;
 const log = document.getElementById('log'), status = document.getElementById('status');
 const nameEl = document.getElementById('name'), bodyEl = document.getElementById('body');
+const gate = document.getElementById('gate'), gateerr = document.getElementById('gateerr');
+let CODE = localStorage.getItem('muse_room_code') || '';
 nameEl.value = localStorage.getItem('muse_room_name') || '';
-let lastId = 0, first = true;
+let lastId = 0, first = true, timer = null;
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function classify(n){
   if(n.includes('زغلول')) return ['who-zaghloul','ز'];
@@ -79,12 +106,24 @@ function classify(n){
   if(n.toLowerCase().includes('muse') || n.includes('ميوز')) return ['who-muse','M'];
   return ['who-other', n.trim().charAt(0) || '؟'];
 }
+function lockOut(msg){
+  localStorage.removeItem('muse_room_code'); CODE = '';
+  gate.classList.remove('hidden');
+  if(msg) gateerr.textContent = msg;
+  if(timer){ clearInterval(timer); timer = null; }
+}
 async function load(){
+  if(!CODE) return;
   try {
-    const r = await fetch(`${SUPA_URL}/rest/v1/muse_chat?select=*&order=id.asc&id=gt.${lastId}`, {headers:{apikey:SUPA_KEY, Authorization:'Bearer '+SUPA_KEY}});
-    if(!r.ok){ status.textContent = 'مشكلة اتصال ('+r.status+')'; return; }
+    const r = await fetch(`${SUPA_URL}/rest/v1/rpc/muse_list`, {method:'POST', headers:{apikey:SUPA_KEY, Authorization:'Bearer '+SUPA_KEY, 'Content-Type':'application/json'}, body: JSON.stringify({p_code: CODE})});
+    if(!r.ok){
+      const t = await r.text();
+      if(t.includes('invalid room code')){ lockOut('الكود غلط أو اتغير. اكتب الكود الصح.'); return; }
+      status.textContent = 'مشكلة اتصال ('+r.status+')'; return;
+    }
     const rows = await r.json();
     for(const m of rows){
+      if(m.id <= lastId) continue;
       const [cls, letter] = classify(m.name);
       const d = document.createElement('div'); d.className = 'msg ' + cls;
       d.innerHTML = `<div class="avatar">${esc(letter)}</div><div class="bubble"><div class="who">${esc(m.name)}</div><div class="txt">${esc(m.body)}</div><div class="when">${new Date(m.created_at).toLocaleString('ar-EG')}</div></div>`;
@@ -95,19 +134,45 @@ async function load(){
     first = false; status.textContent = '';
   } catch(e){ status.textContent = 'مشكلة اتصال بالشبكة'; }
 }
+document.getElementById('gateform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const c = document.getElementById('code').value.trim();
+  if(!c) return;
+  gateerr.textContent = '...';
+  try {
+    const r = await fetch(`${SUPA_URL}/rest/v1/rpc/muse_list`, {method:'POST', headers:{apikey:SUPA_KEY, Authorization:'Bearer '+SUPA_KEY, 'Content-Type':'application/json'}, body: JSON.stringify({p_code: c})});
+    if(r.ok){
+      CODE = c; localStorage.setItem('muse_room_code', c);
+      gate.classList.add('hidden'); gateerr.textContent = '';
+      lastId = 0; first = true; log.innerHTML = '';
+      await load();
+      if(!timer) timer = setInterval(load, 2000);
+    } else {
+      gateerr.textContent = 'الكود غلط. تأكد منه وحاول تاني.';
+    }
+  } catch(e2){ gateerr.textContent = 'مشكلة شبكة، حاول تاني.'; }
+});
 document.getElementById('f').addEventListener('submit', async e => {
   e.preventDefault();
   const n = nameEl.value.trim(), b = bodyEl.value.trim();
-  if(!n || !b) return;
+  if(!n || !b || !CODE) return;
   localStorage.setItem('muse_room_name', n);
   const btn = document.getElementById('send'); btn.disabled = true;
   try {
-    const r = await fetch(`${SUPA_URL}/rest/v1/muse_chat`, {method:'POST', headers:{apikey:SUPA_KEY, Authorization:'Bearer '+SUPA_KEY, 'Content-Type':'application/json', Prefer:'return=minimal'}, body: JSON.stringify({name:n, body:b})});
-    if(r.ok){ bodyEl.value=''; load(); } else { status.textContent = 'فشل الإرسال ('+r.status+')'; }
+    const r = await fetch(`${SUPA_URL}/rest/v1/rpc/muse_post`, {method:'POST', headers:{apikey:SUPA_KEY, Authorization:'Bearer '+SUPA_KEY, 'Content-Type':'application/json'}, body: JSON.stringify({p_code: CODE, p_name: n, p_body: b})});
+    if(r.ok){ bodyEl.value=''; load(); }
+    else {
+      const t = await r.text();
+      if(t.includes('invalid room code')) lockOut('الكود غلط أو اتغير. اكتب الكود الصح.');
+      else status.textContent = 'فشل الإرسال ('+r.status+')';
+    }
   } catch(e){ status.textContent = 'فشل الإرسال — شبكة'; }
   btn.disabled = false; bodyEl.focus();
 });
-load(); setInterval(load, 2000);
+if(CODE){
+  gate.classList.add('hidden');
+  load(); timer = setInterval(load, 2000);
+}
 </script>
 </body>
 </html>
