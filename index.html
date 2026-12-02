@@ -16,6 +16,7 @@
     font-family:'Segoe UI',Tahoma,Arial,sans-serif;
     background:radial-gradient(1200px 600px at 50% -10%, #191510 0%, var(--bg) 60%);
     color:var(--txt); min-height:100vh; display:flex; flex-direction:column;
+    overflow-x:hidden;
   }
   /* ===== Top bar ===== */
   header{
@@ -50,7 +51,7 @@
   .app{ flex:1; display:flex; min-height:0; }
   main{ flex:1; display:flex; flex-direction:column; min-width:0; }
   aside#side{
-    width:304px; flex:0 0 304px; border-inline-start:1px solid #2c2716;
+    width:304px; flex:0 0 304px; border-inline-end:1px solid #2c2716;
     background:rgba(14,13,10,.75); padding:14px 12px; overflow-y:auto;
     display:flex; flex-direction:column; gap:14px;
   }
@@ -165,14 +166,23 @@
   @media (max-width:900px){
     #sideToggle{ display:block; }
     aside#side{
-      position:fixed; top:0; bottom:0; inset-inline-start:0; z-index:40;
+      position:fixed; top:0; bottom:0; right:0; left:auto; z-index:40;
       transform:translateX(105%); transition:transform .25s; box-shadow:0 0 40px rgba(0,0,0,.6);
-      width:300px; background:#0e0d10;
+      width:min(304px,86vw); background:#0e0d10;
     }
-    [dir="rtl"] aside#side{ transform:translateX(-105%); }
     aside#side.open{ transform:translateX(0); }
     #sideBackdrop{ position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:35; display:none; }
     #sideBackdrop.show{ display:block; }
+    .titles h1{ font-size:15px; }
+    .titles h1 span{ display:none; }
+    .titles .sub{ font-size:10.5px; gap:8px; }
+    .rules{ font-size:11px; }
+    #toolbar{ flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; }
+    #q{ min-width:120px; }
+    .fchip{ flex:0 0 auto; }
+    #name{ width:84px; }
+    form#f button{ padding:11px 12px; }
+    .msg{ max-width:100%; }
   }
 </style>
 </head>
