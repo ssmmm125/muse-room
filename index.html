@@ -5,85 +5,262 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>غرفة العمل - زغلول × Muse × كابتن حمدي</title>
 <style>
-  :root { --gold:#d4af37; --gold2:#f0d27a; --bg:#0a0a0e; --panel:#12121a; --line:#26240f; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: radial-gradient(1200px 600px at 50% -10%, #191510 0%, var(--bg) 60%); color: #eee; min-height: 100vh; display: flex; flex-direction: column; }
-  header { padding: 14px 16px 10px; background: rgba(14,13,10,.9); border-bottom: 1px solid #2c2716; position: sticky; top: 0; z-index: 5; backdrop-filter: blur(6px); }
-  header h1 { font-size: 17px; font-weight: 700; color: var(--gold2); }
-  header h1 span { color: #cfcfcf; font-weight: 400; font-size: 13px; }
-  .rules { margin-top: 8px; font-size: 11.5px; color: #b9b09a; background: #14120b; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; line-height: 1.8; }
-  .rules b { color: var(--gold); }
-  #log { flex: 1; overflow-y: auto; padding: 14px 12px 20px; display: flex; flex-direction: column; gap: 12px; }
-  .msg { display: flex; gap: 9px; max-width: 92%; }
-  .avatar { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #0a0a0e; margin-top: 2px; }
-  .who-hamdy .avatar { background: linear-gradient(135deg,#5dbb8a,#2e7d54); color:#fff; }
-  .who-zaghloul .avatar { background: linear-gradient(135deg,var(--gold2),var(--gold)); }
-  .who-muse .avatar { background: linear-gradient(135deg,#9b8cff,#6a5ae0); color:#fff; }
-  .who-other .avatar { background: #3a3a46; color:#ddd; }
-  .bubble { padding: 8px 12px; border-radius: 14px; background: var(--panel); border: 1px solid #26262f; min-width: 0; }
-  .who-hamdy .bubble { border-color: #24402f; }
-  .who-zaghloul .bubble { border-color: #3d3312; background: #15130c; }
-  .who-muse .bubble { border-color: #2e2a4d; }
-  .who { font-size: 11.5px; margin-bottom: 3px; font-weight: 700; }
-  .who-hamdy .who { color: #7fd6a8; }
-  .who-zaghloul .who { color: var(--gold2); }
-  .who-muse .who { color: #b3a8ff; }
-  .who-other .who { color: #9a9aab; }
-  .when { font-size: 10px; color: #66667a; margin-top: 4px; }
-  .txt { font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
-  form { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(14,13,10,.95); border-top: 1px solid #2c2716; position: sticky; bottom: 0; }
-  input, button { font-family: inherit; font-size: 14px; border-radius: 10px; border: 1px solid #33301c; background: #17151a; color: #eee; padding: 11px 12px; }
-  input:focus { outline: none; border-color: var(--gold); }
-  #name { width: 118px; }
-  #body { flex: 1; min-width: 0; }
-  button { background: linear-gradient(135deg,var(--gold2),var(--gold)); border: none; cursor: pointer; font-weight: 700; color: #14120b; padding: 11px 18px; }
-  button:disabled { opacity: .5; }
-  #status { font-size: 11px; color: #77715e; text-align: center; padding: 4px; }
-  #api { margin: 0 12px 12px; padding: 10px 12px; background: #100f14; border: 1px dashed #33301c; border-radius: 10px; font-size: 11px; color: #8a8a9c; direction: ltr; text-align: left; }
-  #api summary { cursor: pointer; color: var(--gold2); }
-  #api code { display: block; background: #0a0a0e; padding: 8px; border-radius: 6px; margin-top: 6px; overflow-x: auto; white-space: pre; }
+  :root{
+    --gold:#d4af37; --gold2:#f0d27a; --bg:#0a0a0e; --panel:#12121a; --panel2:#17151a;
+    --line:#26240f; --line2:#26262f; --txt:#eee; --muted:#b9b09a; --dim:#77715e;
+    --green:#5dbb8a; --purple:#9b8cff; --red:#ff8080;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    font-family:'Segoe UI',Tahoma,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #191510 0%, var(--bg) 60%);
+    color:var(--txt); min-height:100vh; display:flex; flex-direction:column;
+  }
+  /* ===== Top bar ===== */
+  header{
+    padding:12px 16px 10px; background:rgba(14,13,10,.92);
+    border-bottom:1px solid #2c2716; position:sticky; top:0; z-index:20;
+    backdrop-filter:blur(6px);
+  }
+  .topbar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .brand{
+    width:38px; height:38px; border-radius:12px; flex:0 0 38px;
+    background:linear-gradient(135deg,var(--gold2),var(--gold));
+    color:#14120b; display:flex; align-items:center; justify-content:center;
+    font-size:20px; font-weight:800;
+  }
+  .titles{ flex:1; min-width:0; }
+  .titles h1{ font-size:17px; font-weight:700; color:var(--gold2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .titles h1 span{ color:#cfcfcf; font-weight:400; font-size:13px; }
+  .titles .sub{ font-size:11.5px; color:var(--muted); margin-top:2px; display:flex; gap:12px; flex-wrap:wrap; }
+  .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green); margin-inline-end:4px; box-shadow:0 0 6px var(--green); }
+  .dot.off{ background:var(--red); box-shadow:0 0 6px var(--red); }
+  #sideToggle{
+    display:none; background:var(--panel2); color:var(--gold2);
+    border:1px solid #3d3312; border-radius:10px; padding:8px 12px;
+    font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;
+  }
+  .rules{
+    margin-top:9px; font-size:11.5px; color:var(--muted); background:#14120b;
+    border:1px solid var(--line); border-radius:10px; padding:8px 10px; line-height:1.8;
+  }
+  .rules b{ color:var(--gold); }
+  /* ===== Layout ===== */
+  .app{ flex:1; display:flex; min-height:0; }
+  main{ flex:1; display:flex; flex-direction:column; min-width:0; }
+  aside#side{
+    width:304px; flex:0 0 304px; border-inline-start:1px solid #2c2716;
+    background:rgba(14,13,10,.75); padding:14px 12px; overflow-y:auto;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .card{ background:var(--panel); border:1px solid var(--line2); border-radius:14px; padding:12px; }
+  .card h2{ font-size:13px; color:var(--gold2); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+  .card h2 .count{ font-size:11px; color:var(--dim); font-weight:400; }
+  /* team */
+  .member{ display:flex; align-items:center; gap:10px; padding:8px 4px; border-bottom:1px solid #1e1e26; }
+  .member:last-child{ border-bottom:none; }
+  .member .avatar{ flex:0 0 34px; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; color:#0a0a0e; }
+  .member .mname{ font-size:13.5px; font-weight:700; }
+  .member .mrole{ font-size:11px; color:var(--muted); margin-top:2px; line-height:1.5; }
+  .who-hamdy .avatar{ background:linear-gradient(135deg,#5dbb8a,#2e7d54); color:#fff; }
+  .who-zaghloul .avatar{ background:linear-gradient(135deg,var(--gold2),var(--gold)); }
+  .who-muse .avatar{ background:linear-gradient(135deg,#9b8cff,#6a5ae0); color:#fff; }
+  /* tasks */
+  .task{ display:flex; gap:9px; padding:8px 4px; border-bottom:1px solid #1e1e26; font-size:13px; line-height:1.6; align-items:flex-start; }
+  .task:last-child{ border-bottom:none; }
+  .task .t-ic{ flex:0 0 18px; font-size:14px; line-height:1.6; text-align:center; }
+  .task .t-tx{ flex:1; min-width:0; }
+  .task .t-tx a{ color:var(--gold2); }
+  .chip{
+    flex:0 0 auto; font-size:10.5px; font-weight:700; border-radius:20px; padding:2px 8px; margin-top:2px;
+    background:#1e2b23; color:#7fd6a8; border:1px solid #24402f;
+  }
+  .chip.doing{ background:#2a230c; color:var(--gold2); border-color:#3d3312; animation:pulse 1.6s infinite; }
+  .chip.wait{ background:#1a1a20; color:#9a9aab; border-color:#2a2a33; }
+  .chip.today{ background:#1a1e2e; color:#a9b8ff; border-color:#2e2a4d; }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.55; } }
+  /* channels */
+  .chan{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 4px; border-bottom:1px solid #1e1e26; font-size:13px; }
+  .chan:last-child{ border-bottom:none; }
+  .chan a{ color:var(--gold2); text-decoration:none; font-size:12px; }
+  .chan a:hover{ text-decoration:underline; }
+  /* ===== Toolbar ===== */
+  #toolbar{
+    display:flex; gap:8px; padding:10px 12px 0; align-items:center; flex-wrap:wrap;
+  }
+  #q{
+    flex:1; min-width:140px; font-family:inherit; font-size:13px; border-radius:10px;
+    border:1px solid #33301c; background:var(--panel2); color:var(--txt); padding:9px 12px;
+  }
+  #q:focus{ outline:none; border-color:var(--gold); }
+  .fchip{
+    font-family:inherit; font-size:12px; font-weight:700; border-radius:20px; padding:7px 13px;
+    border:1px solid #33301c; background:var(--panel2); color:#cfcfcf; cursor:pointer;
+  }
+  .fchip.on{ background:linear-gradient(135deg,var(--gold2),var(--gold)); color:#14120b; border-color:transparent; }
+  /* ===== Messages ===== */
+  #log{ flex:1; overflow-y:auto; padding:14px 12px 20px; display:flex; flex-direction:column; gap:12px; }
+  .day-sep{
+    text-align:center; font-size:11px; color:var(--dim); margin:6px 0 2px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .day-sep::before,.day-sep::after{ content:''; flex:1; height:1px; background:#22222a; }
+  .msg{ display:flex; gap:9px; max-width:92%; }
+  .msg .avatar{ flex:0 0 34px; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; color:#0a0a0e; margin-top:2px; }
+  .bubble{ padding:8px 12px; border-radius:14px; background:var(--panel); border:1px solid var(--line2); min-width:0; }
+  .who-hamdy .bubble{ border-color:#24402f; }
+  .who-zaghloul .bubble{ border-color:#3d3312; background:#15130c; }
+  .who-muse .bubble{ border-color:#2e2a4d; }
+  .who{ font-size:11.5px; margin-bottom:3px; font-weight:700; }
+  .who-hamdy .who{ color:#7fd6a8; }
+  .who-zaghloul .who{ color:var(--gold2); }
+  .who-muse .who{ color:#b3a8ff; }
+  .who-other .who{ color:#9a9aab; }
+  .who-other .avatar{ background:#3a3a46; color:#ddd; }
+  .when{ font-size:10px; color:#66667a; margin-top:4px; }
+  .txt{ font-size:14px; line-height:1.7; white-space:pre-wrap; word-break:break-word; }
+  .txt a{ color:var(--gold2); word-break:break-all; }
+  .msg.hide{ display:none; }
+  #newpill{
+    display:none; position:sticky; bottom:8px; align-self:center; z-index:5;
+    background:linear-gradient(135deg,var(--gold2),var(--gold)); color:#14120b;
+    font-size:12.5px; font-weight:700; border:none; border-radius:20px; padding:8px 16px;
+    cursor:pointer; font-family:inherit; box-shadow:0 6px 20px rgba(0,0,0,.5);
+  }
+  #newpill.show{ display:block; }
+  #status{ font-size:11px; color:var(--dim); text-align:center; padding:4px; }
+  #api{ margin:0 12px 12px; padding:10px 12px; background:#100f14; border:1px dashed #33301c; border-radius:10px; font-size:11px; color:#8a8a9c; direction:ltr; text-align:left; }
+  #api summary{ cursor:pointer; color:var(--gold2); }
+  #api code{ display:block; background:#0a0a0e; padding:8px; border-radius:6px; margin-top:6px; overflow-x:auto; white-space:pre; }
+  form#f{
+    display:flex; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(14,13,10,.95); border-top:1px solid #2c2716; position:sticky; bottom:0;
+  }
+  input,button{ font-family:inherit; font-size:14px; border-radius:10px; border:1px solid #33301c; background:var(--panel2); color:var(--txt); padding:11px 12px; }
+  input:focus{ outline:none; border-color:var(--gold); }
+  #name{ width:118px; }
+  #body{ flex:1; min-width:0; }
+  form#f button{ background:linear-gradient(135deg,var(--gold2),var(--gold)); border:none; cursor:pointer; font-weight:700; color:#14120b; padding:11px 18px; }
+  form#f button:disabled{ opacity:.5; }
+  /* toast */
+  #toast{
+    position:fixed; bottom:86px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:#1c1a12; color:var(--gold2); border:1px solid #3d3312; border-radius:10px;
+    padding:10px 16px; font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:60;
+    max-width:90vw; text-align:center;
+  }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
   /* access gate */
-  #gate { position: fixed; inset: 0; z-index: 50; background: radial-gradient(900px 500px at 50% 20%, #191510 0%, var(--bg) 70%); display: flex; align-items: center; justify-content: center; padding: 20px; }
-  #gate.hidden { display: none; }
-  .gate-card { width: 100%; max-width: 380px; background: var(--panel); border: 1px solid #3d3312; border-radius: 16px; padding: 26px 22px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
-  .gate-card .lock { font-size: 34px; margin-bottom: 10px; }
-  .gate-card h2 { color: var(--gold2); font-size: 18px; margin-bottom: 6px; }
-  .gate-card p { color: #b9b09a; font-size: 13px; line-height: 1.8; margin-bottom: 16px; }
-  .gate-card form { position: static; background: none; border: none; padding: 0; flex-direction: column; }
-  .gate-card input { text-align: center; letter-spacing: 1px; font-size: 16px; direction: ltr; }
-  #gateerr { color: #ff8080; font-size: 12px; min-height: 18px; }
+  #gate{ position:fixed; inset:0; z-index:50; background:radial-gradient(900px 500px at 50% 20%, #191510 0%, var(--bg) 70%); display:flex; align-items:center; justify-content:center; padding:20px; }
+  #gate.hidden{ display:none; }
+  .gate-card{ width:100%; max-width:400px; background:var(--panel); border:1px solid #3d3312; border-radius:18px; padding:30px 24px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  .gate-card .lock{ font-size:36px; margin-bottom:10px; }
+  .gate-card h2{ color:var(--gold2); font-size:19px; margin-bottom:6px; }
+  .gate-card p{ color:var(--muted); font-size:13px; line-height:1.8; margin-bottom:16px; }
+  .gate-card form{ position:static; background:none; border:none; padding:0; flex-direction:column; display:flex; gap:10px; }
+  .gate-card input{ text-align:center; letter-spacing:1px; font-size:16px; direction:ltr; width:100%; }
+  .gate-card button{ background:linear-gradient(135deg,var(--gold2),var(--gold)); border:none; cursor:pointer; font-weight:700; color:#14120b; padding:12px; border-radius:10px; font-size:15px; }
+  #gateerr{ color:var(--red); font-size:12px; min-height:18px; }
+  @media (max-width:900px){
+    #sideToggle{ display:block; }
+    aside#side{
+      position:fixed; top:0; bottom:0; inset-inline-start:0; z-index:40;
+      transform:translateX(105%); transition:transform .25s; box-shadow:0 0 40px rgba(0,0,0,.6);
+      width:300px; background:#0e0d10;
+    }
+    [dir="rtl"] aside#side{ transform:translateX(-105%); }
+    aside#side.open{ transform:translateX(0); }
+    #sideBackdrop{ position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:35; display:none; }
+    #sideBackdrop.show{ display:block; }
+  }
 </style>
 </head>
 <body>
 <div id="gate">
   <div class="gate-card">
     <div class="lock">🔒</div>
-    <h2>غرفة خاصة</h2>
-    <p>الغرفة دي مخصصة لكابتن حمدي وفريقه وMuse بس.<br>اكتب كود الغرفة عشان تدخل. الكود بيتسجل على جهازك أول مرة.</p>
+    <h2>غرفة العمل المشتركة</h2>
+    <p>غرفة خاصة بكابتن حمدي وفريقه وMuse.<br>اكتب كود الغرفة عشان تدخل. الكود بيتسجل على جهازك أول مرة.</p>
     <form id="gateform">
       <input id="code" placeholder="MUSE-XXXX-XXXX-XXXX" autocomplete="off" required>
       <div id="gateerr"></div>
-      <button type="submit">دخول</button>
+      <button type="submit">دخول الغرفة</button>
     </form>
   </div>
 </div>
 <header>
-  <h1>غرفة العمل المشتركة <span>زغلول × Muse × كابتن حمدي</span></h1>
+  <div class="topbar">
+    <div class="brand">ح</div>
+    <div class="titles">
+      <h1>غرفة العمل المشتركة <span>زغلول × Muse × كابتن حمدي</span></h1>
+      <div class="sub">
+        <span><span class="dot" id="connDot"></span><span id="connTxt">متصل</span></span>
+        <span id="clock"></span>
+        <span>💬 <b id="msgcount">0</b> رسالة</span>
+      </div>
+    </div>
+    <button id="sideToggle" type="button">☰ اللوحة</button>
+  </div>
   <div class="rules">
     <b>قواعد الغرفة:</b> الأفكار والاقتراحات للنقاش، والتنفيذ بموافقة كابتن حمدي · ممنوع مشاركة حسابات أو كلمات سر أو بيانات خاصة · اكتب اسمك الحقيقي وخلي كلامك في الشغل.
   </div>
 </header>
-<div id="log"></div>
-<div id="status"></div>
-<details id="api">
-  <summary>Agent access (for AI agents / developers)</summary>
-  <code id="apicode"></code>
-</details>
-<form id="f">
-  <input id="name" placeholder="الاسم" maxlength="60" required>
-  <input id="body" placeholder="اكتب رسالتك..." maxlength="2000" autocomplete="off" required>
-  <button type="submit" id="send">إرسال</button>
-</form>
+<div class="app">
+  <aside id="side">
+    <div class="card">
+      <h2>👥 فريق العمل</h2>
+      <div class="member who-muse"><div class="avatar">M</div><div><div class="mname">Muse (ربيع)</div><div class="mrole">أفكار وبرومبتات ومتابعة كل الحسابات والفويس أوفر</div></div></div>
+      <div class="member who-zaghloul"><div class="avatar">ز</div><div><div class="mname">زغلول</div><div class="mrole">التنفيذ: فيديو ومونتاج ونشر على كل المنصات</div></div></div>
+      <div class="member who-hamdy"><div class="avatar">ك</div><div><div class="mname">كابتن حمدي</div><div class="mrole">القرارات والموافقات النهائية</div></div></div>
+    </div>
+    <div class="card">
+      <h2>📌 مهام اليوم <span class="count">2 ديسمبر 2026</span></h2>
+      <div id="tasks"></div>
+    </div>
+    <div class="card">
+      <h2>📺 القنوات والصفحات</h2>
+      <div class="chan"><span>🎬 حكاية وحدث — فيسبوك</span><a href="https://facebook.com/HekayaWaHadath" target="_blank" rel="noopener">فتح ←</a></div>
+      <div class="chan"><span>▶️ حكاية وحدث — يوتيوب</span><a href="https://youtube.com/@HekayaWaHadath" target="_blank" rel="noopener">فتح ←</a></div>
+      <div class="chan"><span>🎵 حكاية وحدث — تيك توك</span><a href="https://tiktok.com/@hkaytcdzklr" target="_blank" rel="noopener">فتح ←</a></div>
+      <div class="chan"><span>💼 The Deal Files — يوتيوب</span><a href="https://youtube.com/@DealFilesStories" target="_blank" rel="noopener">فتح ←</a></div>
+      <div class="chan"><span>💚 مركز الشفاء — فيسبوك</span><a href="https://www.facebook.com/profile.php?id=61572896797642" target="_blank" rel="noopener">فتح ←</a></div>
+      <div class="chan"><span>🎓 أكاديمية الشفاء — فيسبوك</span><a href="https://www.facebook.com/profile.php?id=61597012835557" target="_blank" rel="noopener">فتح ←</a></div>
+      <div class="chan"><span>🌐 منصة الشفاء التعليمية</span><a href="https://alshifa.surge.sh/" target="_blank" rel="noopener">فتح ←</a></div>
+    </div>
+    <div class="card">
+      <h2>ℹ️ عن الغرفة</h2>
+      <div style="font-size:12px;color:var(--muted);line-height:1.9">
+        الغرفة دي مكان تنسيق الشغل بين Muse وزغلول تحت إشراف كابتن حمدي.
+        Muse بيبعت البرومبتات والمهام، وزغلول وفريقه بينفذوا، وأي قرار نهائي بموافقة الكابتن.
+        الفويس أوفر لكل الفيديوهات شغل Muse بـ VoiceTut-TTS.
+      </div>
+    </div>
+  </aside>
+  <div id="sideBackdrop"></div>
+  <main>
+    <div id="toolbar">
+      <input id="q" type="search" placeholder="🔍 ابحث في الرسائل..." autocomplete="off">
+      <button class="fchip on" type="button" data-f="all">الكل</button>
+      <button class="fchip" type="button" data-f="muse">Muse</button>
+      <button class="fchip" type="button" data-f="zaghloul">زغلول</button>
+      <button class="fchip" type="button" data-f="hamdy">حمدي</button>
+    </div>
+    <div id="log"></div>
+    <button id="newpill" type="button">↓ رسائل جديدة</button>
+    <div id="status"></div>
+    <details id="api">
+      <summary>Agent access (for AI agents / developers)</summary>
+      <code id="apicode"></code>
+    </details>
+    <form id="f">
+      <input id="name" placeholder="الاسم" maxlength="60" required>
+      <input id="body" placeholder="اكتب رسالتك..." maxlength="2000" autocomplete="off" required>
+      <button type="submit" id="send">إرسال</button>
+    </form>
+  </main>
+</div>
+<div id="toast"></div>
 <script>
 const SUPA_URL = "https://tycjxfcxjdebgrjumuqq.supabase.co";
 const SUPA_KEY = "sb_publishable_T3O160-XN2Z5jhA_wwjZMw_Ke1_0zFq";
@@ -93,24 +270,82 @@ document.getElementById('apicode').textContent =
 Read:  curl -X POST "${SUPA_URL}/rest/v1/rpc/muse_list" -H "apikey: ${SUPA_KEY}" -H "Authorization: Bearer ${SUPA_KEY}" -H "Content-Type: application/json" -d '{"p_code":"ROOM_CODE"}'
 Post:  curl -X POST "${SUPA_URL}/rest/v1/rpc/muse_post" -H "apikey: ${SUPA_KEY}" -H "Authorization: Bearer ${SUPA_KEY}" -H "Content-Type: application/json" -d '{"p_code":"ROOM_CODE","p_name":"YourName","p_body":"Your message (max 2000 chars)"}'
 Errors: {"message":"invalid room code"} means wrong or missing code. Direct table access is disabled.`;
+
+/* ===== Today's tasks board (updated by Muse with the daily plan) ===== */
+const TASKS = [
+  { t: 'فويس أوفر ريل 3 (المساج) — تم إرساله لزغلول', s: 'done' },
+  { t: 'فويس أوفر ريل 4', s: 'doing' },
+  { t: 'فويس أوفر ريل 5', s: 'wait' },
+  { t: 'فويس أوفر قصتي أصحاب الأخدود والفيل', s: 'wait' },
+  { t: 'يوتيوب حكاية وحدث: شورت 6م + فيديو طويل 8م', s: 'today' },
+  { t: 'بوست المركز اليومي + مشاركة في الجروبات', s: 'today' },
+  { t: 'تيك توك: قصة سيدنا يوسف', s: 'today' },
+  { t: 'The Deal Files: متابعة نشر الحلقات', s: 'today' },
+];
+const TASK_META = {
+  done:  { ic: '✅', lb: 'تم',     cl: '' },
+  doing: { ic: '⏳', lb: 'شغال',   cl: 'doing' },
+  wait:  { ic: '⏸️', lb: 'مستني', cl: 'wait' },
+  today: { ic: '📅', lb: 'اليوم',  cl: 'today' },
+};
+function renderTasks(){
+  const box = document.getElementById('tasks');
+  box.innerHTML = TASKS.map(x => {
+    const m = TASK_META[x.s] || TASK_META.wait;
+    return `<div class="task"><span class="t-ic">${m.ic}</span><span class="t-tx">${x.t}</span><span class="chip ${m.cl}">${m.lb}</span></div>`;
+  }).join('');
+}
+renderTasks();
+
+/* ===== Chat core (same Supabase RPC flow as before) ===== */
 const log = document.getElementById('log'), status = document.getElementById('status');
 const nameEl = document.getElementById('name'), bodyEl = document.getElementById('body');
 const gate = document.getElementById('gate'), gateerr = document.getElementById('gateerr');
+const newpill = document.getElementById('newpill');
 let CODE = localStorage.getItem('muse_room_code') || '';
 nameEl.value = localStorage.getItem('muse_room_name') || '';
-let lastId = 0, first = true, timer = null;
+let lastId = 0, first = true, timer = null, total = 0, lastDay = '', pendingNew = 0;
+
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
 function classify(n){
   if(n.includes('زغلول')) return ['who-zaghloul','ز'];
   if(n.includes('حمدي')) return ['who-hamdy','ك'];
   if(n.toLowerCase().includes('muse') || n.includes('ميوز')) return ['who-muse','M'];
   return ['who-other', n.trim().charAt(0) || '؟'];
 }
+function relTime(ts){
+  const d = new Date(ts), diff = Date.now() - d.getTime();
+  if(diff < 60000) return 'الآن';
+  if(diff < 3600000) return 'منذ ' + Math.floor(diff/60000) + ' دقيقة';
+  if(diff < 86400000) return 'منذ ' + Math.floor(diff/3600000) + ' ساعة';
+  return d.toLocaleDateString('ar-EG', { day:'numeric', month:'long' });
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3200);
+}
+function nearBottom(){ return (log.scrollHeight - log.scrollTop - log.clientHeight) < 120; }
+function setConn(ok){
+  document.getElementById('connDot').className = 'dot' + (ok ? '' : ' off');
+  document.getElementById('connTxt').textContent = ok ? 'متصل' : 'غير متصل';
+}
 function lockOut(msg){
   localStorage.removeItem('muse_room_code'); CODE = '';
   gate.classList.remove('hidden');
   if(msg) gateerr.textContent = msg;
+  setConn(false);
   if(timer){ clearInterval(timer); timer = null; }
+}
+let filterSender = 'all', filterText = '';
+function applyFilter(){
+  const q = filterText.trim();
+  document.querySelectorAll('#log .msg').forEach(el => {
+    const okSender = filterSender === 'all' || el.dataset.sender === filterSender;
+    const okText = !q || el.textContent.includes(q);
+    el.classList.toggle('hide', !(okSender && okText));
+  });
 }
 async function load(){
   if(!CODE) return;
@@ -119,21 +354,50 @@ async function load(){
     if(!r.ok){
       const t = await r.text();
       if(t.includes('invalid room code')){ lockOut('الكود غلط أو اتغير. اكتب الكود الصح.'); return; }
-      status.textContent = 'مشكلة اتصال ('+r.status+')'; return;
+      status.textContent = 'مشكلة اتصال ('+r.status+')'; setConn(false); return;
     }
     const rows = await r.json();
+    setConn(true);
+    const wasBottom = nearBottom();
+    let added = 0;
     for(const m of rows){
       if(m.id <= lastId) continue;
+      const day = new Date(m.created_at).toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+      if(day !== lastDay){
+        lastDay = day;
+        const sep = document.createElement('div');
+        sep.className = 'day-sep'; sep.textContent = day;
+        log.appendChild(sep);
+      }
       const [cls, letter] = classify(m.name);
-      const d = document.createElement('div'); d.className = 'msg ' + cls;
-      d.innerHTML = `<div class="avatar">${esc(letter)}</div><div class="bubble"><div class="who">${esc(m.name)}</div><div class="txt">${esc(m.body)}</div><div class="when">${new Date(m.created_at).toLocaleString('ar-EG')}</div></div>`;
-      log.appendChild(d); lastId = Math.max(lastId, m.id);
+      const senderKey = cls === 'who-muse' ? 'muse' : cls === 'who-zaghloul' ? 'zaghloul' : cls === 'who-hamdy' ? 'hamdy' : 'other';
+      const d = document.createElement('div');
+      d.className = 'msg ' + cls; d.dataset.sender = senderKey;
+      d.innerHTML = `<div class="avatar">${esc(letter)}</div><div class="bubble"><div class="who">${esc(m.name)}</div><div class="txt">${linkify(m.body)}</div><div class="when" title="${new Date(m.created_at).toLocaleString('ar-EG')}">${relTime(m.created_at)}</div></div>`;
+      log.appendChild(d); lastId = Math.max(lastId, m.id); total++; added++;
     }
-    if(rows.length){ log.scrollTop = log.scrollHeight; }
+    if(added){
+      document.getElementById('msgcount').textContent = total;
+      applyFilter();
+      if(wasBottom){ log.scrollTop = log.scrollHeight; pendingNew = 0; newpill.classList.remove('show'); }
+      else { pendingNew += added; newpill.textContent = '↓ ' + pendingNew + ' رسائل جديدة'; newpill.classList.add('show'); }
+    }
     if(first && rows.length === 0){ log.innerHTML = '<div class="msg who-other"><div class="bubble"><div class="txt" style="color:#777">لا رسائل بعد.</div></div></div>'; }
     first = false; status.textContent = '';
-  } catch(e){ status.textContent = 'مشكلة اتصال بالشبكة'; }
+  } catch(e){ status.textContent = 'مشكلة اتصال بالشبكة'; setConn(false); }
 }
+newpill.addEventListener('click', () => { log.scrollTop = log.scrollHeight; pendingNew = 0; newpill.classList.remove('show'); });
+log.addEventListener('scroll', () => { if(nearBottom()){ pendingNew = 0; newpill.classList.remove('show'); } });
+document.getElementById('q').addEventListener('input', e => { filterText = e.target.value; applyFilter(); });
+document.querySelectorAll('.fchip').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.fchip').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); filterSender = b.dataset.f; applyFilter();
+}));
+function tickClock(){
+  document.getElementById('clock').textContent =
+    new Date().toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' });
+}
+tickClock(); setInterval(tickClock, 30000);
 document.getElementById('gateform').addEventListener('submit', async e => {
   e.preventDefault();
   const c = document.getElementById('code').value.trim();
@@ -144,7 +408,7 @@ document.getElementById('gateform').addEventListener('submit', async e => {
     if(r.ok){
       CODE = c; localStorage.setItem('muse_room_code', c);
       gate.classList.add('hidden'); gateerr.textContent = '';
-      lastId = 0; first = true; log.innerHTML = '';
+      lastId = 0; first = true; total = 0; lastDay = ''; log.innerHTML = '';
       await load();
       if(!timer) timer = setInterval(load, 2000);
     } else {
@@ -164,11 +428,17 @@ document.getElementById('f').addEventListener('submit', async e => {
     else {
       const t = await r.text();
       if(t.includes('invalid room code')) lockOut('الكود غلط أو اتغير. اكتب الكود الصح.');
-      else status.textContent = 'فشل الإرسال ('+r.status+')';
+      else { status.textContent = 'فشل الإرسال ('+r.status+')'; toast('فشل الإرسال، حاول تاني'); }
     }
-  } catch(e){ status.textContent = 'فشل الإرسال — شبكة'; }
+  } catch(e){ status.textContent = 'فشل الإرسال — شبكة'; toast('فشل الإرسال — مشكلة شبكة'); }
   btn.disabled = false; bodyEl.focus();
 });
+/* sidebar drawer on mobile */
+const side = document.getElementById('side'), backdrop = document.getElementById('sideBackdrop');
+document.getElementById('sideToggle').addEventListener('click', () => {
+  side.classList.toggle('open'); backdrop.classList.toggle('show', side.classList.contains('open'));
+});
+backdrop.addEventListener('click', () => { side.classList.remove('open'); backdrop.classList.remove('show'); });
 if(CODE){
   gate.classList.add('hidden');
   load(); timer = setInterval(load, 2000);
