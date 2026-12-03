@@ -59,7 +59,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f3dc8a; outline-offs
 @media (min-width: 720px) { .cd-root { padding: 40px 32px 64px; } .cd-title { font-size: 46px; } .cd-grid { grid-template-columns: repeat(2, 1fr); } .cd-kn { font-size: 48px; } .cd-bar { grid-template-columns: 220px 1fr 80px; grid-template-areas: 'l t v'; align-items: center; } }
 @media (min-width: 1000px) { .cd-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 400px) { .cd-kn { font-size: 28px; } .cd-kpi { padding: 12px 10px; } .cd-kd { font-size: 11px; } }
-</style></head><body><main class="cd-root" id="app" dir="rtl" lang="ar"></main><script>
+.cd-login{max-width:420px;padding-top:12vh}.cd-form{display:grid;gap:14px}.cd-form label{display:grid;gap:6px;font-size:14px;color:#cfc6a8}.cd-form input{min-height:48px;border-radius:10px;border:1px solid #4a3f1a;background:#141414;color:#f4eedc;padding:0 14px;font:inherit;font-size:16px;direction:ltr;text-align:left}.cd-form input:focus{outline:2px solid #f3dc8a}.cd-err{color:#ffb089;min-height:1.5em;margin:0;font-size:14px}.cd-lo{position:fixed;top:10px;left:10px;min-height:36px;font-size:12px}</style></head><body><main class="cd-root" id="app" dir="rtl" lang="ar"></main><script>
 const PLAT={tiktok:'تيك توك',youtube:'يوتيوب',facebook:'فيسبوك'},MARK={tiktok:'TT',youtube:'YT',facebook:'FB'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -102,6 +102,21 @@ function render(){
  <li>أي رقم مش متاح بيظهر «—». مفيش أرقام تقديرية ولا تجريبية.</li></ul>${meta.error?`<p class="cd-note">آخر سحب ما كملش بالكامل: ${esc(meta.error)}</p>`:''}</section></div>`;
  document.querySelectorAll('.cd-pill').forEach(b=>b.onclick=()=>{pick=b.dataset.p;render()});
 }
-async function load(){try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});D=await r.json();render()}catch(e){$('#app').innerHTML='<div class="cd-wrap"><p class="cd-note">تعذر تحميل الأرقام، حاول تاني بعد شوية.</p></div>'}}
-load();setInterval(()=>{if(D)render()},60000);setInterval(load,15*60000);
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let ENC=null,KEY=null,timer=null;
+async function derive(u,p,salt){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(u.trim().toLowerCase()+':'+p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},true,['decrypt'])}
+async function decrypt(key,enc){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(enc.iv)},key,unb64(enc.ct));return JSON.parse(new TextDecoder().decode(pt))}
+async function fetchEnc(){const r=await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
+function loginUI(msg){
+ $('#app').innerHTML=`<div class="cd-wrap cd-login"><h1 class="cd-title">داش بورد القنوات</h1><p class="cd-sub">دخول خاص. اكتب اليوزر نيم والباسورد.</p>
+ <form id="lf" class="cd-form" autocomplete="on"><label>اليوزر نيم<input id="lu" name="username" autocomplete="username" autocapitalize="none" required></label>
+ <label>الباسورد<input id="lp" name="password" type="password" autocomplete="current-password" required></label>
+ <button class="cd-pill is-on" type="submit" id="lb">دخول</button><p class="cd-err" id="le" role="alert">${msg||''}</p></form></div>`;
+ $('#lf').onsubmit=async e=>{e.preventDefault();$('#lb').disabled=true;$('#le').textContent='';
+  try{ENC=ENC||await fetchEnc();const key=await derive($('#lu').value,$('#lp').value,unb64(ENC.salt));D=await decrypt(key,ENC);KEY=await crypto.subtle.exportKey('raw',key);try{localStorage.setItem('cdk',b64(KEY))}catch(_){}show()}
+  catch(_){$('#le').textContent='اليوزر نيم أو الباسورد غلط.';$('#lb').disabled=false}}}
+function show(){render();addBar();clearInterval(timer);timer=setInterval(refresh,15*60000);setInterval(()=>{if(D)render(),addBar()},60000)}
+function addBar(){if(!document.getElementById('lo')){const b=document.createElement('button');b.id='lo';b.className='cd-pill cd-lo';b.textContent='خروج';b.onclick=()=>{localStorage.removeItem('cdk');D=null;KEY=null;location.reload()};document.body.appendChild(b)}}
+async function refresh(){try{const enc=await fetchEnc();const key=await crypto.subtle.importKey('raw',KEY,'AES-GCM',false,['decrypt']);D=await decrypt(key,enc);render()}catch(_){}}
+(async()=>{try{const k=localStorage.getItem('cdk');if(k){ENC=await fetchEnc();const key=await crypto.subtle.importKey('raw',unb64(k),'AES-GCM',true,['decrypt']);D=await decrypt(key,ENC);KEY=unb64(k);show();return}}catch(_){localStorage.removeItem('cdk')}loginUI()})();
 </script></body></html>
