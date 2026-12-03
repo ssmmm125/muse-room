@@ -1,0 +1,107 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>داش بورد القنوات</title><style>html, body { margin: 0; min-height: 100%; }
+body { background: #0a0a0b; }
+.cd-root { background: #0a0a0b; color: #f4eedc; min-height: 100vh; padding: 20px 14px 48px; box-sizing: border-box; font-family: 'Noto Kufi Arabic','Cairo','Segoe UI',Tahoma,system-ui,sans-serif; font-size: 15px; line-height: 1.7; }
+.cd-wrap { max-width: 1040px; margin: 0 auto; }
+.cd-eyebrow { margin: 6px 0 0; color: #9c9378; font-size: 12px; letter-spacing: 0; }
+.cd-title { margin: 4px 0 6px; font-size: 34px; line-height: 1.25; font-weight: 700; color: #e0b93e; }
+.cd-sub { margin: 0 0 14px; color: #d8d0b8; max-width: 52ch; }
+.cd-fresh { display: flex; align-items: center; gap: 10px; border: 1px solid #3a3216; background: #131208; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; margin-bottom: 18px; }
+.cd-fresh.is-stale { border-color: #ed7b3e; background: #1c1108; color: #ffcfa8; }
+.cd-dot { width: 9px; height: 9px; border-radius: 50%; background: #5fd08a; flex: none; }
+.is-stale .cd-dot { background: #ed7b3e; }
+.cd-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px; }
+.cd-kpi { background: linear-gradient(160deg, #17150b, #101010); border: 1px solid #3a3216; border-radius: 12px; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cd-kl { color: #cfc6a8; font-size: 13px; }
+.cd-kn { font-size: 38px; line-height: 1.15; font-weight: 700; color: #e0b93e; font-variant-numeric: tabular-nums; }
+.cd-kd { color: #8f876d; font-size: 12px; line-height: 1.5; }
+.cd-h2 { font-size: 20px; margin: 30px 0 12px; color: #f4eedc; font-weight: 700; }
+.cd-h2::before { content: ''; display: inline-block; width: 8px; height: 8px; background: #e0b93e; border-radius: 2px; margin-inline-end: 10px; vertical-align: middle; }
+.cd-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.cd-card { background: #141414; border: 1px solid #2b2b2b; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.cd-ctop { display: flex; gap: 12px; align-items: center; }
+.cd-mark { flex: none; width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; font-size: 13px; font-weight: 700; direction: ltr; background: #1f1c0e; color: #e0b93e; border: 1px solid #4a3f1a; }
+.cd-cname h3 { margin: 0; font-size: 17px; line-height: 1.3; }
+.cd-cname p { margin: 0; color: #a39a82; font-size: 13px; }
+.cd-cname a, .cd-vt a { color: #e0b93e; text-decoration: none; }
+.cd-cname a:hover, .cd-vt a:hover { text-decoration: underline; }
+.cd-big { display: flex; align-items: baseline; gap: 8px; }
+.cd-bn { font-size: 42px; font-weight: 700; line-height: 1.1; color: #f4eedc; font-variant-numeric: tabular-nums; }
+.cd-bl { color: #a39a82; font-size: 14px; }
+.cd-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding-top: 10px; border-top: 1px solid #262626; }
+.cd-stats dt { font-size: 12px; color: #8f876d; }
+.cd-stats dd { margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cd-line { margin: 0; font-size: 13px; color: #d8d0b8; }
+.cd-note { margin: 0; font-size: 12.5px; color: #ffd98a; background: #1d1807; border-radius: 8px; padding: 8px 10px; }
+.cd-src { margin: 0; font-size: 12px; color: #7d765f; }
+.cd-bars { display: grid; gap: 10px; }
+.cd-bar { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'l v' 't t'; gap: 4px 10px; }
+.cd-barl { grid-area: l; font-size: 13.5px; }
+.cd-barv { grid-area: v; font-variant-numeric: tabular-nums; font-weight: 600; }
+.cd-track { grid-area: t; height: 10px; background: #1b1b1b; border-radius: 6px; overflow: hidden; display: block; }
+.cd-fill { display: block; height: 100%; background: #e0b93e; border-radius: 6px; }
+.cd-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.cd-pill { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #4a3f1a; background: transparent; color: #f4eedc; font: inherit; font-size: 13px; cursor: pointer; }
+.cd-pill.is-on { background: #e0b93e; color: #111; border-color: #e0b93e; font-weight: 700; }
+.cd-vlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cd-v { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; background: #141414; border: 1px solid #262626; border-radius: 12px; padding: 12px 14px; }
+.cd-vi { width: 28px; height: 28px; border-radius: 50%; background: #1f1c0e; color: #e0b93e; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.cd-vt { display: flex; flex-direction: column; min-width: 0; }
+.cd-vt a, .cd-vt span { font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.cd-vt small { color: #8f876d; font-size: 12px; }
+.cd-vn { display: flex; flex-direction: column; align-items: center; font-size: 20px; font-weight: 700; color: #e0b93e; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.cd-vn small { color: #8f876d; font-size: 11px; font-weight: 400; }
+.cd-events { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cd-events li { display: flex; flex-direction: column; gap: 2px; border-inline-start: 2px solid #e0b93e; padding: 4px 12px; }
+.cd-events time { color: #8f876d; font-size: 12px; }
+.cd-about ul { margin: 0; padding-inline-start: 20px; color: #cfc6a8; font-size: 13.5px; display: grid; gap: 6px; }
+.cd-empty { color: #8f876d; padding: 14px; text-align: center; list-style: none; }
+button:focus-visible, a:focus-visible { outline: 2px solid #f3dc8a; outline-offset: 2px; }
+@media (min-width: 720px) { .cd-root { padding: 40px 32px 64px; } .cd-title { font-size: 46px; } .cd-grid { grid-template-columns: repeat(2, 1fr); } .cd-kn { font-size: 48px; } .cd-bar { grid-template-columns: 220px 1fr 80px; grid-template-areas: 'l t v'; align-items: center; } }
+@media (min-width: 1000px) { .cd-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 400px) { .cd-kn { font-size: 28px; } .cd-kpi { padding: 12px 10px; } .cd-kd { font-size: 11px; } }
+</style></head><body><main class="cd-root" id="app" dir="rtl" lang="ar"></main><script>
+const PLAT={tiktok:'تيك توك',youtube:'يوتيوب',facebook:'فيسبوك'},MARK={tiktok:'TT',youtube:'YT',facebook:'FB'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||'')?esc(u):'';
+const nf=n=>n==null?'—':Number(n).toLocaleString('en-US');
+const sum=xs=>xs.reduce((a,b)=>a+(typeof b==='number'?b:0),0), known=xs=>xs.filter(x=>typeof x==='number').length;
+function ago(iso){const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));if(m<2)return'دلوقتي';if(m<60)return'من '+m+' دقيقة';const h=Math.floor(m/60);if(h<24)return h===1?'من ساعة':h===2?'من ساعتين':'من '+h+' ساعات';const d=Math.floor(h/24);return d===1?'من يوم':d===2?'من يومين':'من '+d+' أيام'}
+function clock(iso){return iso?new Date(iso).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'}):''}
+let D=null,pick='all';
+function render(){
+ const chs=D.channels.slice().sort((a,b)=>(a.order||99)-(b.order||99)),vids=D.videos,meta=D.meta||{};
+ const ageMin=meta.updatedAt?(Date.now()-new Date(meta.updatedAt))/60000:null,stale=ageMin===null||ageMin>12*60;
+ const fol=chs.map(c=>c.followers),vw=chs.map(c=>c.views),vd=chs.map(c=>c.videos),maxV=Math.max(1,...chs.map(c=>c.views||0));
+ const nameOf=id=>{const c=chs.find(x=>x.id===id);return c?c.brand+' · '+PLAT[c.platform]:''};
+ const withV=chs.filter(c=>vids.some(v=>v.ch===c.id));
+ const list=vids.filter(x=>pick==='all'||x.ch===pick).sort((a,b)=>(b.views==null?-1:b.views)-(a.views==null?-1:a.views)).slice(0,8);
+ const ev=(D.events||[]).slice().sort((a,b)=>b.at.localeCompare(a.at)).slice(0,10);
+ $('#app').innerHTML=`<div class="cd-wrap">
+ <header class="cd-head"><p class="cd-eyebrow">حكاية وحدث · The Deal Files · مركز الشفاء · أكاديمية الشفاء</p><h1 class="cd-title">داش بورد القنوات</h1>
+ <p class="cd-sub">أرقام حقيقية من المنصات نفسها. بتتحدث كل ٦ ساعات من غير ما حد يلمس حاجة.</p>
+ <div class="cd-fresh ${stale?'is-stale':'is-ok'}" role="status"><span class="cd-dot"></span>${meta.updatedAt?`<span><strong>آخر تحديث ${ago(meta.updatedAt)}</strong> · ${clock(meta.updatedAt)}${stale?' · البيانات أقدم من ١٢ ساعة، التحديث متأخر':''}</span>`:'<span><strong>لسه ما اتسحبتش بيانات</strong></span>'}</div></header>
+ <section class="cd-kpis">
+ <div class="cd-kpi"><span class="cd-kl">المتابعين</span><span class="cd-kn">${nf(sum(fol))}</span><span class="cd-kd">مجموع ${known(fol)} قنوات</span></div>
+ <div class="cd-kpi"><span class="cd-kl">المشاهدات</span><span class="cd-kn">${nf(sum(vw))}</span><span class="cd-kd">يوتيوب وتيك توك فقط</span></div>
+ <div class="cd-kpi"><span class="cd-kl">الفيديوهات</span><span class="cd-kn">${nf(sum(vd))}</span><span class="cd-kd">على يوتيوب وتيك توك</span></div></section>
+ <h2 class="cd-h2">القنوات</h2><section class="cd-grid">${chs.map(c=>`<article class="cd-card"><div class="cd-ctop"><span class="cd-mark">${MARK[c.platform]}</span><div class="cd-cname"><h3>${esc(c.brand)}</h3><p>${PLAT[c.platform]} · <a href="${safeUrl(c.url)}" target="_blank" rel="noopener noreferrer"><bdi>${esc(c.handle)}</bdi></a></p></div></div>
+ <div class="cd-big"><span class="cd-bn">${nf(c.followers)}</span><span class="cd-bl">متابع</span></div>
+ <dl class="cd-stats"><div><dt>مشاهدات</dt><dd>${nf(c.views)}</dd></div><div><dt>فيديوهات</dt><dd>${nf(c.videos)}</dd></div><div><dt>لايكات</dt><dd>${nf(c.likes)}</dd></div></dl>
+ ${c.views28?`<p class="cd-line">آخر ٢٨ يوم: <bdi>${esc(c.views28)}</bdi> مشاهدة${c.watchHours28?` · <bdi>${esc(c.watchHours28)}</bdi> ساعة مشاهدة`:''}</p>`:''}
+ ${c.note?`<p class="cd-note">${esc(c.note)}</p>`:''}<p class="cd-src">المصدر: ${esc(c.source)}</p></article>`).join('')}</section>
+ <h2 class="cd-h2">المشاهدات لكل قناة</h2><section class="cd-bars">${chs.filter(c=>c.views!=null).map(c=>`<div class="cd-bar"><span class="cd-barl">${esc(c.brand)} · ${PLAT[c.platform]}</span><span class="cd-track"><span class="cd-fill" style="width:${Math.max(2,(c.views||0)/maxV*100)}%"></span></span><span class="cd-barv">${nf(c.views)}</span></div>`).join('')}</section>
+ <h2 class="cd-h2">أكتر الفيديوهات مشاهدة</h2><div class="cd-pills" role="group" aria-label="فلتر القناة">
+ <button type="button" class="cd-pill${pick==='all'?' is-on':''}" aria-pressed="${pick==='all'}" data-p="all">الكل</button>${withV.map(c=>`<button type="button" class="cd-pill${pick===c.id?' is-on':''}" aria-pressed="${pick===c.id}" data-p="${esc(c.id)}">${esc(c.brand)} · ${PLAT[c.platform]}</button>`).join('')}</div>
+ <ol class="cd-vlist">${list.length?list.map((v,i)=>`<li class="cd-v"><span class="cd-vi">${i+1}</span><div class="cd-vt">${safeUrl(v.url)?`<a href="${safeUrl(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.title)}</a>`:`<span>${esc(v.title)}</span>`}<small>${esc(nameOf(v.ch))}${v.age?' · '+esc(v.age)+' (عند آخر تحديث)':''}</small></div><span class="cd-vn">${nf(v.views)}<small>مشاهدة</small></span></li>`).join(''):'<li class="cd-empty">مفيش فيديوهات.</li>'}</ol>
+ <h2 class="cd-h2">آخر اللي حصل</h2><ul class="cd-events">${ev.length?ev.map(e=>`<li><time>${clock(e.at)}</time><span>${esc(e.text)}</span></li>`).join(''):'<li class="cd-empty">لسه مفيش تغييرات متسجلة.</li>'}</ul>
+ <section class="cd-about"><h2 class="cd-h2">الأرقام جاية منين</h2><ul>
+ <li><strong>تيك توك:</strong> صفحة الحساب العامة (المتابعين واللايكات)، والمشاهدات مجموع مشاهدات الفيديوهات الظاهرة على الصفحة.</li>
+ <li><strong>يوتيوب:</strong> صفحة القناة العامة (إجمالي المشاهدات وعدد الفيديوهات)، والمشتركين وآخر ٢٨ يوم من استوديو يوتيوب بالقراءة بس.</li>
+ <li><strong>فيسبوك:</strong> عدد المتابعين المعروض للعامة على الصفحة بدون تسجيل دخول. بدون مشاهدات.</li>
+ <li>أي رقم مش متاح بيظهر «—». مفيش أرقام تقديرية ولا تجريبية.</li></ul>${meta.error?`<p class="cd-note">آخر سحب ما كملش بالكامل: ${esc(meta.error)}</p>`:''}</section></div>`;
+ document.querySelectorAll('.cd-pill').forEach(b=>b.onclick=()=>{pick=b.dataset.p;render()});
+}
+async function load(){try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});D=await r.json();render()}catch(e){$('#app').innerHTML='<div class="cd-wrap"><p class="cd-note">تعذر تحميل الأرقام، حاول تاني بعد شوية.</p></div>'}}
+load();setInterval(()=>{if(D)render()},60000);setInterval(load,15*60000);
+</script></body></html>
