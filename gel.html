@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محاكاة الـ Gel Electrophoresis | Interactive Simulation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#f3f6f7;--ink:#16282e;--mute:#5a6d73;--card:#ffffff;--line:#d3dde0;--gel:#cfe9e4;--well:#7fb3aa;--buf:#e3f1f6;--dye:#2f6f9f;--glow:#ff8a3d;--acc:#0f7a6d;--accink:#fff;--cat:#222;--an:#c0392b;--svgtxt:#16282e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1e;--ink:#e4eef0;--mute:#93a8ad;--card:#162429;--line:#2a3d43;--gel:#1f4a47;--well:#0f2a2c;--buf:#12303a;--dye:#6fb4e6;--acc:#2fb8a6;--accink:#06201c;--cat:#ccc;--an:#ff7a6b;--svgtxt:#e4eef0}}
+:root[data-theme="dark"]{--bg:#0e1a1e;--ink:#e4eef0;--mute:#93a8ad;--card:#162429;--line:#2a3d43;--gel:#1f4a47;--well:#0f2a2c;--buf:#12303a;--dye:#6fb4e6;--acc:#2fb8a6;--accink:#06201c;--cat:#ccc;--an:#ff7a6b;--svgtxt:#e4eef0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:4px 0 2px}
+.sub{color:var(--mute);font-size:.9rem;margin:0 0 12px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+svg{display:block;width:100%;height:auto;max-height:70vh}
+svg text{fill:var(--svgtxt);font-family:inherit}
+.dots{display:flex;gap:6px;margin:12px 0}
+.dots i{flex:1;height:5px;border-radius:3px;background:var(--line);transition:background .3s}
+.dots i.on{background:var(--acc)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;background:var(--acc);color:var(--accink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+#main{flex:1;min-width:200px;text-align:center}
+.volt{display:none;width:100%;margin-top:6px;font-size:.9rem;color:var(--mute)}
+.volt input{width:100%}
+#log{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--acc);border-radius:8px;padding:10px 14px}
+.card.old{opacity:.62}
+.card h3{margin:0 0 4px;font-size:1rem}
+.card p{margin:4px 0;font-size:.95rem}
+.ar{direction:rtl;text-align:right}
+.en{direction:ltr;text-align:left;color:var(--mute);font-size:.9rem}
+.band{transition:fill .5s,opacity .5s}
+.band.dim{fill:var(--dye);opacity:.75}
+.band.glow{fill:var(--glow);filter:drop-shadow(0 0 4px var(--glow))}
+.band.pick{cursor:pointer}
+.band.pick:hover{stroke:var(--ink);stroke-width:1.5}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>محاكاة Gel Electrophoresis</h1>
+<p class="sub">اضغط على الزر لتنفيذ كل خطوة، والشرح بالعربي والإنجليزي هيظهر معاها. | Press the button for each step; the explanation appears in Arabic and English.</p>
+<div class="stage">
+<svg id="svg" viewBox="0 0 520 350" role="img" aria-label="Agarose gel electrophoresis tank">
+<rect id="tank" x="60" y="28" width="400" height="274" rx="6" fill="var(--buf)" opacity="0" style="transition:opacity .6s"/>
+<rect id="gel" x="110" y="40" width="300" height="250" rx="4" fill="var(--gel)" stroke="var(--line)" style="transform-box:fill-box;transform-origin:top;transform:scaleY(0);transition:transform 1s"/>
+<g id="wells" opacity="0" style="transition:opacity .5s"></g>
+<g id="comb" opacity="0" style="transition:transform .8s,opacity .8s"></g>
+<g id="guides"></g>
+<g id="bands"></g>
+<g id="elec" opacity="0" style="transition:opacity .5s">
+<line x1="110" y1="30" x2="410" y2="30" stroke="var(--cat)" stroke-width="5"/>
+<line x1="110" y1="300" x2="410" y2="300" stroke="var(--an)" stroke-width="5"/>
+<text x="260" y="16" text-anchor="middle" font-size="13">Cathode (−) القطب السالب</text>
+<text x="260" y="342" text-anchor="middle" font-size="13">Anode (+) القطب الموجب</text>
+<path d="M440 110 V230 M432 220 L440 232 L448 220" stroke="var(--an)" stroke-width="3" fill="none"/>
+<text x="452" y="170" font-size="11" transform="rotate(90 452 170)" text-anchor="middle">DNA −→ +</text>
+</g>
+<g id="labels"></g>
+<g id="ladderlbl"></g>
+</svg>
+</div>
+<div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="ctl">
+<button id="main" type="button"></button>
+<button id="reset" class="ghost" type="button">إعادة | Reset</button>
+<label class="volt" id="volt">الفولت | Voltage: <b id="vv">100</b> V<input id="v" type="range" min="50" max="150" step="10" value="100"></label>
+</div>
+<div id="log" aria-live="polite"></div>
+</main>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg';
+var LANES=[{n:'Ladder',x:150,f:[3000,2000,1000,500,250]},{n:'A',x:215,f:[2000,800,200]},{n:'B',x:280,f:[1000,500]},{n:'C',x:345,f:[3000,250]}];
+var Y0=60,SC=190;
+function dist(bp){return 30+SC*Math.log(5000/bp)/Math.log(50)}
+function est(d){return 5000/Math.pow(50,(d-30)/SC)}
+var S=[
+{t:['① صبّ الجل','Pour the gel'],b:['① اسكب الـ agarose','① Pour the agarose'],
+ ar:'بنذوّب الـ agarose في الـ buffer ونصبّه في الـ tray، وبنحط الـ comb (المشط) في طرف. الـ agarose هو polysaccharide مستخلص من الطحالب البحرية، وغير سام، وبيفصل الجزيئات الكبيرة زي الـ DNA.',
+ en:'Agarose (a non-toxic seaweed polysaccharide) is dissolved in buffer and poured into the casting tray. A comb is placed at one end.'},
+{t:['② تجمّد الجل','Gel sets'],b:['② شيل الـ comb','② Remove the comb'],
+ ar:'الجل بيبرد ويتجمد (polymerize)، فبيتكوّن جوّاه شبكة فيها مسام (pores). بنشيل الـ comb فبيسيب wells (حفر) هنحط فيها العينات.',
+ en:'The agarose polymerizes as it cools, forming a mesh with pores. Removing the comb leaves wells for the samples.'},
+{t:['③ حمّل العينات','Load samples'],b:['③ حمّل العينات','③ Load the samples'],
+ ar:'بنحط الـ DNA الممزوج بـ tracking dye في الـ wells. الـ dye بيزوّد كثافة العينة فمتطفاش بره الـ well، وبيخلينا نشوف حركتها. أول well فيه الـ DNA ladder (قطع أحجامها معروفة) للمقارنة، والباقي عينات A و B و C.',
+ en:'DNA mixed with a tracking dye is pipetted into the wells. The dye adds density so samples stay in the wells, and lets us see migration. Lane 1 holds the DNA ladder (known sizes); lanes A, B, C are samples.'},
+{t:['④ شغّل التيار','Run the gel'],b:['④ شغّل التيار','④ Start the current'],
+ ar:'بنحط الجل في الـ chamber: القطب السالب (−) جنب العينات والموجب (+) على الطرف التاني. الـ DNA شحنته سالبة (phosphate backbone) فبيتحرك ناحية الـ anode (+). الـ mobility μ = q / 6πrη، يعني كل ما الجزيء أكبر، الاحتكاك أكبر وبيتحرك أبطأ. جرّب تغيّر الفولت: أعلى فولت = أسرع، لكن حرارة أكتر.',
+ en:'The negative electrode is next to the wells, the positive one at the far end. DNA is negatively charged (phosphate backbone), so it moves toward the anode (+). Mobility μ = q / 6πrη: larger molecules face more friction and move slower. Try changing the voltage: higher is faster but hotter.'},
+{t:['⑤ صبغ وكشف','Stain and detect'],b:['⑤ شغّل الأشعة UV','⑤ Visualize under UV'],
+ ar:'الـ DNA مش بيتشاف بالعين، فبنستخدم fluorescent dye بيلمع تحت UV. كل band هي مجموعة قطع DNA بنفس الحجم.',
+ en:'DNA is invisible by eye, so a fluorescent dye is used that glows under UV. Each band is a group of DNA fragments of the same size.'},
+{t:['⑥ حلّل النتيجة','Analyze'],b:['⑥ حلّل النتيجة','⑥ Analyze the result'],
+ ar:'بنقارن الـ bands بالـ ladder عشان نقدّر الحجم. اضغط على أي band في A أو B أو C وشوف حجمها التقريبي. في عينة A: القطع 200 و 800 و 2000 bp، والترتيب بالمسافة: 200 > 800 > 2000 لأن الأصغر بيعدّي المسام أسهل.',
+ en:'Bands are compared with the ladder to estimate size. Click any band in A, B or C to see its approximate size. In sample A the fragments 200, 800 and 2000 bp travel in the order 200 > 800 > 2000, because smaller fragments pass through the pores more easily.'}
+];
+var step=-1,running=false,raf=0,p=0;
+var $=function(i){return document.getElementById(i)};
+function el(tag,a,parent){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);if(parent)parent.appendChild(e);return e}
+var bandEls=[];
+function build(){
+ LANES.forEach(function(L){
+  el('rect',{x:L.x-20,y:50,width:40,height:20,rx:2,fill:'var(--well)'},$('wells'));
+  el('rect',{x:L.x-18,y:24,width:36,height:38,rx:2,fill:'var(--mute)'},$('comb'));
+ });
+ el('rect',{x:130,y:20,width:240,height:8,rx:3,fill:'var(--mute)'},$('comb'));
+ LANES.forEach(function(L){L.f.forEach(function(bp){
+  var r=el('rect',{x:L.x-18,y:Y0,width:36,height:5,rx:2,'class':'band dim',opacity:0},$('bands'));
+  bandEls.push({r:r,bp:bp,lane:L.n});
+ })});
+}
+function addCard(t,ar,en){
+ var c=document.createElement('div');c.className='card';
+ c.innerHTML='<h3>'+t[0]+' | '+t[1]+'</h3><p class="ar" lang="ar">'+ar+'</p><p class="en" lang="en">'+en+'</p>';
+ var log=$('log');Array.prototype.forEach.call(log.children,function(k){k.classList.add('old')});
+ log.insertBefore(c,log.firstChild);
+}
+function dots(){Array.prototype.forEach.call($('dots').children,function(d,i){d.className=i<=step?'on':''})}
+function btn(){
+ var m=$('main'),n=step+1;
+ if(running){m.disabled=true;return}
+ if(n>=S.length){m.disabled=true;m.textContent='خلصت ✅ | Done';return}
+ m.disabled=false;m.textContent=S[n].b[0]+' | '+S[n].b[1];
+}
+function place(pp){bandEls.forEach(function(b){var L=LANES.filter(function(l){return l.n===b.lane})[0];
+ b.y=Y0+pp*dist(b.bp);b.r.setAttribute('y',b.y);b.r.setAttribute('opacity',.9)})}
+function run(){
+ running=true;btn();$('volt').style.display='block';
+ var last=performance.now();
+ function tick(now){
+  var dt=(now-last)/1000;last=now;
+  p=Math.min(1,p+dt*(+$('v').value/100)/7);
+  place(p);
+  if(p<1){raf=requestAnimationFrame(tick)}else{
+   running=false;$('volt').style.display='none';
+   addCard(['انتهى الـ run','Run complete'],'القطع الصغيرة وصلت أبعد، والكبيرة فضلت قريبة من الـ wells. دي الفكرة كلها: الفصل حسب الحجم.','Small fragments travelled farthest; large ones stayed near the wells. That is the whole idea: separation by size.');
+   btn();
+  }
+ }
+ raf=requestAnimationFrame(tick);
+}
+function act(){
+ if(running)return;
+ var n=step+1;if(n>=S.length)return;
+ step=n;dots();
+ addCard(S[n].t,S[n].ar,S[n].en);
+ if(n===0){$('gel').style.transform='scaleY(1)';$('comb').setAttribute('opacity',1)}
+ if(n===1){var c=$('comb');c.style.transform='translateY(-40px)';c.setAttribute('opacity',0);$('wells').setAttribute('opacity',1)}
+ if(n===2){
+  bandEls.forEach(function(b){b.r.setAttribute('opacity',.9)});
+  LANES.forEach(function(L){var t=el('text',{x:L.x,y:318,'text-anchor':'middle','font-size':13},$('labels'));t.textContent=L.n});
+ }
+ if(n===3){$('tank').setAttribute('opacity',1);$('elec').setAttribute('opacity',1);run();return}
+ if(n===4){bandEls.forEach(function(b){b.r.setAttribute('class','band glow')});$('tank').setAttribute('opacity',.35)}
+ if(n===5){
+  var g=$('guides'),lb=$('ladderlbl');
+  LANES[0].f.forEach(function(bp){var y=Y0+dist(bp)+2.5;
+   el('line',{x1:110,x2:410,y1:y,y2:y,stroke:'var(--mute)','stroke-dasharray':'3 4','stroke-width':.7},g);
+   var t=el('text',{x:106,y:y+4,'text-anchor':'end','font-size':10},lb);t.textContent=bp});
+  bandEls.forEach(function(b){if(b.lane!=='Ladder'){b.r.setAttribute('class','band glow pick');
+   b.r.setAttribute('tabindex',0);b.r.setAttribute('role','button');b.r.setAttribute('aria-label','Band in lane '+b.lane);
+   var h=function(){pick(b)};b.r.addEventListener('click',h);
+   b.r.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();h()}})}});
+ }
+ btn();
+}
+function pick(b){
+ var e=Math.round(est(b.y-Y0)/10)*10;
+ var lad=LANES[0].f.slice().sort(function(a,c){return c-a}),hi=null,lo=null;
+ lad.forEach(function(x){if(x>=e&&(hi===null||x<hi))hi=x;if(x<=e&&(lo===null||x>lo))lo=x});
+ var rng=(lo&&hi&&lo!==hi)?lo+' – '+hi:(lo||hi);
+ addCard(['Lane '+b.lane,'Lane '+b.lane],'الـ band دي حجمها تقريباً ‏'+e+' bp، بين bands الـ ladder: '+rng+'. كل ما الـ band أبعد عن الـ well، القطعة أصغر.','This band is approximately '+e+' bp, between ladder bands '+rng+'. The farther a band travelled from the well, the smaller the fragment.');
+}
+function reset(){
+ cancelAnimationFrame(raf);running=false;step=-1;p=0;
+ $('log').innerHTML='';$('labels').innerHTML='';$('guides').innerHTML='';$('ladderlbl').innerHTML='';
+ $('gel').style.transform='scaleY(0)';$('wells').setAttribute('opacity',0);
+ var c=$('comb');c.style.transform='';c.setAttribute('opacity',0);
+ $('tank').setAttribute('opacity',0);$('elec').setAttribute('opacity',0);$('volt').style.display='none';
+ bandEls.forEach(function(b){var n=b.r.cloneNode(false);n.setAttribute('class','band dim');n.setAttribute('opacity',0);n.setAttribute('y',Y0);n.removeAttribute('tabindex');n.removeAttribute('role');b.r.parentNode.replaceChild(n,b.r);b.r=n;b.y=Y0});
+ dots();btn();
+}
+$('v').addEventListener('input',function(){$('vv').textContent=this.value;
+ if(+this.value>120&&!$('log').dataset.hot){$('log').dataset.hot=1;addCard(['فولت عالي','High voltage'],'الفولت العالي بيسرّع الحركة لكن بيسخّن الجل، والحرارة ممكن تشوّه الـ bands (Temperature عامل مؤثر).','High voltage speeds up migration but heats the gel, which can distort bands (temperature is a factor).')}
+ if(+this.value<=120)delete $('log').dataset.hot});
+$('main').addEventListener('click',act);
+$('reset').addEventListener('click',reset);
+build();btn();
+})();
+</script>
+</body>
+</html>
