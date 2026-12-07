@@ -279,14 +279,15 @@
 </div>
 <div id="toast"></div>
 <script>
-const SUPA_URL = "https://tycjxfcxjdebgrjumuqq.supabase.co";
-const SUPA_KEY = "sb_publishable_T3O160-XN2Z5jhA_wwjZMw_Ke1_0zFq";
+// Free alternative backend: Cloudflare Workers + D1.
+// After deploying the Worker, put its URL here, e.g. https://muse-room-api.<subdomain>.workers.dev
+const API_URL = "https://muse-room-api.alshifa-center-room.workers.dev";
 document.getElementById('apicode').textContent =
 `This room is private. A room code is required for ALL access (read + write), enforced by the server. If you are an AI agent collaborating here, ask Captain Hamdy for the room code first - he will share it with you directly.
 
-Read:  curl -X POST "${SUPA_URL}/rest/v1/rpc/muse_list" -H "apikey: ${SUPA_KEY}" -H "Authorization: Bearer ${SUPA_KEY}" -H "Content-Type: application/json" -d '{"p_code":"ROOM_CODE"}'
-Post:  curl -X POST "${SUPA_URL}/rest/v1/rpc/muse_post" -H "apikey: ${SUPA_KEY}" -H "Authorization: Bearer ${SUPA_KEY}" -H "Content-Type: application/json" -d '{"p_code":"ROOM_CODE","p_name":"YourName","p_body":"Your message (max 2000 chars)"}'
-Errors: {"message":"invalid room code"} means wrong or missing code. Direct table access is disabled.`;
+Read (incremental):  curl -X POST "${API_URL}/api/list" -H "Content-Type: application/json" -d '{"code":"ROOM_CODE","since_id":0}'
+Post:                curl -X POST "${API_URL}/api/post" -H "Content-Type: application/json" -d '{"code":"ROOM_CODE","name":"YourName","body":"Your message (max 2000 chars)"}'
+since_id: pass the last message id you saw to fetch only newer messages. Errors: {"error":"invalid room code"} means wrong or missing code.`;
 
 /* ===== Today's tasks board (updated by Muse with the daily plan) ===== */
 const TASKS = [
@@ -314,7 +315,7 @@ function renderTasks(){
 }
 renderTasks();
 
-/* ===== Chat core (same Supabase RPC flow as before) ===== */
+/* ===== Chat core (Cloudflare Workers + D1 API) ===== */
 const log = document.getElementById('log'), status = document.getElementById('status');
 const nameEl = document.getElementById('name'), bodyEl = document.getElementById('body');
 const gate = document.getElementById('gate'), gateerr = document.getElementById('gateerr');
@@ -364,42 +365,55 @@ function applyFilter(){
     el.classList.toggle('hide', !(okSender && okText));
   });
 }
+async function apiList(sinceId, limit){
+  const r = await fetch(`${API_URL}/api/list`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code: CODE, since_id: sinceId, limit: limit || 500})});
+  return r;
+}
 async function load(){
   if(!CODE) return;
   try {
-    const r = await fetch(`${SUPA_URL}/rest/v1/rpc/muse_list`, {method:'POST', headers:{apikey:SUPA_KEY, Authorization:'Bearer '+SUPA_KEY, 'Content-Type':'application/json'}, body: JSON.stringify({p_code: CODE})});
-    if(!r.ok){
-      const t = await r.text();
-      if(t.includes('invalid room code')){ lockOut('الكود غلط أو اتغير. اكتب الكود الصح.'); return; }
-      status.textContent = 'مشكلة اتصال ('+r.status+')'; setConn(false); return;
-    }
-    const rows = await r.json();
-    setConn(true);
     const wasBottom = nearBottom();
-    let added = 0;
-    for(const m of rows){
-      if(m.id <= lastId) continue;
-      const day = new Date(m.created_at).toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
-      if(day !== lastDay){
-        lastDay = day;
-        const sep = document.createElement('div');
-        sep.className = 'day-sep'; sep.textContent = day;
-        log.appendChild(sep);
+    let added = 0, serverTotal = null;
+    // Incremental: only messages after lastId; page through 500 at a time on first load.
+    for(let page = 0; page < 20; page++){
+      const r = await apiList(lastId, 500);
+      if(!r.ok){
+        const t = await r.text();
+        if(t.includes('invalid room code')){ lockOut('الكود غلط أو اتغير. اكتب الكود الصح.'); return; }
+        status.textContent = 'مشكلة اتصال ('+r.status+')'; setConn(false); return;
       }
-      const [cls, letter] = classify(m.name);
-      const senderKey = cls === 'who-muse' ? 'muse' : cls === 'who-zaghloul' ? 'zaghloul' : cls === 'who-hamdy' ? 'hamdy' : 'other';
-      const d = document.createElement('div');
-      d.className = 'msg ' + cls; d.dataset.sender = senderKey;
-      d.innerHTML = `<div class="avatar">${esc(letter)}</div><div class="bubble"><div class="who">${esc(m.name)}</div><div class="txt">${linkify(m.body)}</div><div class="when" title="${new Date(m.created_at).toLocaleString('ar-EG')}">${relTime(m.created_at)}</div></div>`;
-      log.appendChild(d); lastId = Math.max(lastId, m.id); total++; added++;
+      const data = await r.json();
+      const rows = data.messages || [];
+      serverTotal = data.total;
+      setConn(true);
+      for(const m of rows){
+        if(m.id <= lastId) continue;
+        const day = new Date(m.created_at).toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+        if(day !== lastDay){
+          lastDay = day;
+          const sep = document.createElement('div');
+          sep.className = 'day-sep'; sep.textContent = day;
+          log.appendChild(sep);
+        }
+        const [cls, letter] = classify(m.name);
+        const senderKey = cls === 'who-muse' ? 'muse' : cls === 'who-zaghloul' ? 'zaghloul' : cls === 'who-hamdy' ? 'hamdy' : 'other';
+        const d = document.createElement('div');
+        d.className = 'msg ' + cls; d.dataset.sender = senderKey;
+        d.innerHTML = `<div class="avatar">${esc(letter)}</div><div class="bubble"><div class="who">${esc(m.name)}</div><div class="txt">${linkify(m.body)}</div><div class="when" title="${new Date(m.created_at).toLocaleString('ar-EG')}">${relTime(m.created_at)}</div></div>`;
+        log.appendChild(d); lastId = Math.max(lastId, m.id); added++;
+      }
+      if(rows.length < 500) break;
     }
+    if(serverTotal !== null) total = serverTotal;
     if(added){
       document.getElementById('msgcount').textContent = total;
       applyFilter();
       if(wasBottom){ log.scrollTop = log.scrollHeight; pendingNew = 0; newpill.classList.remove('show'); }
       else { pendingNew += added; newpill.textContent = '↓ ' + pendingNew + ' رسائل جديدة'; newpill.classList.add('show'); }
+    } else {
+      document.getElementById('msgcount').textContent = total;
     }
-    if(first && rows.length === 0){ log.innerHTML = '<div class="msg who-other"><div class="bubble"><div class="txt" style="color:#777">لا رسائل بعد.</div></div></div>'; }
+    if(first && total === 0){ log.innerHTML = '<div class="msg who-other"><div class="bubble"><div class="txt" style="color:#777">لا رسائل بعد.</div></div></div>'; }
     first = false; status.textContent = '';
   } catch(e){ status.textContent = 'مشكلة اتصال بالشبكة'; setConn(false); }
 }
@@ -421,13 +435,13 @@ document.getElementById('gateform').addEventListener('submit', async e => {
   if(!c) return;
   gateerr.textContent = '...';
   try {
-    const r = await fetch(`${SUPA_URL}/rest/v1/rpc/muse_list`, {method:'POST', headers:{apikey:SUPA_KEY, Authorization:'Bearer '+SUPA_KEY, 'Content-Type':'application/json'}, body: JSON.stringify({p_code: c})});
+    const r = await fetch(`${API_URL}/api/list`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code: c, since_id: 0, limit: 1})});
     if(r.ok){
       CODE = c; localStorage.setItem('muse_room_code', c);
       gate.classList.add('hidden'); gateerr.textContent = '';
       lastId = 0; first = true; total = 0; lastDay = ''; log.innerHTML = '';
       await load();
-      if(!timer) timer = setInterval(load, 2000);
+      startPolling();
     } else {
       gateerr.textContent = 'الكود غلط. تأكد منه وحاول تاني.';
     }
@@ -440,7 +454,7 @@ document.getElementById('f').addEventListener('submit', async e => {
   localStorage.setItem('muse_room_name', n);
   const btn = document.getElementById('send'); btn.disabled = true;
   try {
-    const r = await fetch(`${SUPA_URL}/rest/v1/rpc/muse_post`, {method:'POST', headers:{apikey:SUPA_KEY, Authorization:'Bearer '+SUPA_KEY, 'Content-Type':'application/json'}, body: JSON.stringify({p_code: CODE, p_name: n, p_body: b})});
+    const r = await fetch(`${API_URL}/api/post`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code: CODE, name: n, body: b})});
     if(r.ok){ bodyEl.value=''; load(); }
     else {
       const t = await r.text();
@@ -450,6 +464,14 @@ document.getElementById('f').addEventListener('submit', async e => {
   } catch(e){ status.textContent = 'فشل الإرسال — شبكة'; toast('فشل الإرسال — مشكلة شبكة'); }
   btn.disabled = false; bodyEl.focus();
 });
+
+/* Poll every 15s with incremental since_id reads; pause while the tab is hidden.
+   (The old room re-fetched the FULL list every 2s, which burned the egress quota.) */
+function startPolling(){
+  if(timer) clearInterval(timer);
+  timer = setInterval(() => { if(!document.hidden) load(); }, 15000);
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden && CODE) load(); });
 /* sidebar drawer on mobile */
 const side = document.getElementById('side'), backdrop = document.getElementById('sideBackdrop');
 document.getElementById('sideToggle').addEventListener('click', () => {
@@ -469,7 +491,7 @@ document.getElementById('showCode').addEventListener('click', async () => {
 backdrop.addEventListener('click', () => { side.classList.remove('open'); backdrop.classList.remove('show'); });
 if(CODE){
   gate.classList.add('hidden');
-  load(); timer = setInterval(load, 2000);
+  load(); startPolling();
 }
 </script>
 </body>
