@@ -89,6 +89,8 @@ function render(){
  <div class="cd-big"><span class="cd-bn">${nf(c.followers)}</span><span class="cd-bl">متابع</span></div>
  <dl class="cd-stats"><div><dt>مشاهدات</dt><dd>${nf(c.views)}</dd></div><div><dt>فيديوهات</dt><dd>${nf(c.videos)}</dd></div><div><dt>لايكات</dt><dd>${nf(c.likes)}</dd></div></dl>
  ${c.views28?`<p class="cd-line">آخر ٢٨ يوم: <bdi>${esc(c.views28)}</bdi> مشاهدة${c.watchHours28?` · <bdi>${esc(c.watchHours28)}</bdi> ساعة مشاهدة`:''}</p>`:''}
+ ${c.views7?`<p class="cd-line">آخر ٧ أيام: <bdi>${esc(nf(c.views7))}</bdi> مشاهدة</p>`:''}
+ ${c.views30?`<p class="cd-line">آخر ٣٠ يوم: <bdi>${esc(nf(c.views30))}</bdi> مشاهدة</p>`:''}
  ${c.note?`<p class="cd-note">${esc(c.note)}</p>`:''}<p class="cd-src">المصدر: ${esc(c.source)}</p></article>`).join('')}</section>
  <h2 class="cd-h2">المشاهدات لكل قناة</h2><section class="cd-bars">${chs.filter(c=>c.views!=null).map(c=>`<div class="cd-bar"><span class="cd-barl">${esc(c.brand)} · ${PLAT[c.platform]}</span><span class="cd-track"><span class="cd-fill" style="width:${Math.max(2,(c.views||0)/maxV*100)}%"></span></span><span class="cd-barv">${nf(c.views)}</span></div>`).join('')}</section>
  <h2 class="cd-h2">أكتر الفيديوهات مشاهدة</h2><div class="cd-pills" role="group" aria-label="فلتر القناة">
